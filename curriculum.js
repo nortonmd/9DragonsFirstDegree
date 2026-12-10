@@ -1,5 +1,5 @@
 // Single source of truth for the curriculum tree.
-// Every leaf "item" is trained through 3 methods: Air -> BOB -> Wooden Man.
+// Belt items use the default training methods unless the curriculum specifies others.
 
 const BELT_ORDER = ["white", "gold", "purple", "black"];
 
@@ -8,6 +8,8 @@ const TRAINING_METHODS = [
   { id: "bob", name: "BOB" },
   { id: "woodenMan", name: "Wooden Man" },
 ];
+
+const WEAPON_FORM_PRACTICE = [{ id: "practiced", name: "Practiced" }];
 
 const STRIPES_PER_BELT = 3;
 
@@ -22,8 +24,30 @@ const CURRICULUM = {
           id: "fundamentals",
           name: "Fundamentals",
           items: [
-            { id: "white.fists", name: "Fundamental Fists" },
-            { id: "white.kicks", name: "Fundamental Kicks" },
+            {
+              id: "white.fists",
+              name: "Fundamental Fists",
+              legacyMethods: TRAINING_METHODS,
+              methods: [
+                { id: "arrowFist", name: "Arrow Fist" },
+                { id: "backFist", name: "Back Fist" },
+                { id: "smashingFist", name: "Smashing Fist" },
+                { id: "splittingFist", name: "Splitting Fist" },
+                { id: "drillingFist", name: "Drilling Fist" },
+              ],
+            },
+            {
+              id: "white.kicks",
+              name: "Fundamental Kicks",
+              legacyMethods: TRAINING_METHODS,
+              methods: [
+                { id: "frontSnapKick", name: "Front Snap Kick" },
+                { id: "sideKick", name: "Side Kick" },
+                { id: "sideThrustKick", name: "Side Thrust Kick" },
+                { id: "inwardFanKick", name: "Inward Fan Kick" },
+                { id: "outwardFanKick", name: "Outward Fan Kick" },
+              ],
+            },
           ],
         },
         {
@@ -90,8 +114,8 @@ const CURRICULUM = {
     name: "Weapons & Exotic Forms",
     note: "Taught across White, Gold, and Purple Belt — not tied to one specific belt.",
     items: [
-      { id: "cross.weapons.nandao", name: "Nan Dao Sword Form" },
-      { id: "cross.weapons.fifthbrotherstaff", name: "Fifth Brother Staff Form" },
+      { id: "cross.weapons.nandao", name: "Nan Dao Sword Form", methods: WEAPON_FORM_PRACTICE },
+      { id: "cross.weapons.fifthbrotherstaff", name: "Fifth Brother Staff Form", methods: WEAPON_FORM_PRACTICE },
       { id: "cross.exotic.fujaopai", name: "Fu Jao Pai (Black Tiger Form)" },
     ],
   },

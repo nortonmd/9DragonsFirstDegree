@@ -1,15 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Black Belt Journey</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f9f6ed">
+  <title>Black Belt Journey | 9 Dragons Kung Fu</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-  <div id="app"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="https://9dragonskungfu.com/">
+        <img class="brand-logo" src="images/9-dragons-logo.png" alt="" width="44" height="44">
+        <span>9 Dragons <small>KUNG FU</small></span>
+      </a>
+      <nav class="tracker-nav" aria-label="Student tracker">
+        <a href="class-schedule.html">Class Schedule</a>
+        <button class="preview-toggle" type="button" data-action="toggle-preview" aria-controls="timeline stage-panel">Unlock belts</button>
+        <a href="#training-path">Training path</a>
+        <a href="#graduation-journal">Journal</a>
+      </nav>
+    </div>
+  </header>
 
-  <script src="curriculum.js"></script>
-  <script src="app.js"></script>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> FIRST DEGREE BLACK BELT</p>
+        <h1 id="page-title">The Black Belt<br>Journey</h1>
+        <p>Follow your training from the Guest Program<br class="hero-break"> to First Degree Black Belt.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="images/kung-fu-line-art.png" alt="" width="850" height="688">
+      </div>
+    </section>
+
+    <section class="progress-strip" aria-label="Journey progress">
+      <div class="progress-current">
+        <span class="progress-label">CURRENT STAGE</span>
+        <strong id="current-stage"></strong>
+      </div>
+      <div class="progress-journey">
+        <div class="progress-heading">
+          <label for="journey-meter">Journey progress</label>
+          <span id="journey-count"></span>
+        </div>
+        <progress id="journey-meter" value="0" max="4"></progress>
+      </div>
+    </section>
+
+    <div class="journey-grid" id="training-path">
+      <section class="path" aria-labelledby="path-heading">
+        <h2 id="path-heading">Training path</h2>
+        <ol class="timeline" id="timeline"></ol>
+      </section>
+      <section class="stage" id="stage-panel" aria-labelledby="stage-heading"></section>
+    </div>
+
+    <section class="journal" id="graduation-journal" aria-labelledby="journal-heading">
+      <div class="journal-header">
+        <h2 id="journal-heading">Graduation journal</h2>
+        <div class="backup-actions">
+          <button class="button quiet" type="button" data-action="export">Export progress</button>
+          <button class="button quiet" type="button" data-action="import">Import progress</button>
+          <input id="import-input" type="file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div id="journal-entries"></div>
+    </section>
+
+    <footer>9 Dragons Kung Fu <span aria-hidden="true">·</span> Student progress is saved in this browser.</footer>
+  </main>
+
+  <div class="notice" id="notice" role="status"></div>
+  <dialog id="graduation-dialog" aria-labelledby="graduation-title">
+    <form id="graduation-form">
+      <p class="eyebrow">GRADUATION JOURNAL</p>
+      <h2 id="graduation-title"></h2>
+      <p id="graduation-description"></p>
+      <label for="graduation-date">Graduation date</label>
+      <input id="graduation-date" type="date" required>
+      <label for="graduation-feedback">Feedback and notes <span>(optional)</span></label>
+      <textarea id="graduation-feedback" rows="5" placeholder="What feedback did you receive? What will you work on next?"></textarea>
+      <p id="graduation-error" role="alert" hidden>Progress could not be saved in this browser.</p>
+      <div class="dialog-actions">
+        <button class="button quiet" type="button" data-action="cancel">Cancel</button>
+        <button class="button primary" type="submit">Save graduation</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
