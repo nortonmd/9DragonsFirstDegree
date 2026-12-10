@@ -1,0 +1,277 @@
+:root {
+  --white-belt: #f5f5f0;
+  --gold-belt: #d4af37;
+  --purple-belt: #6b3fa0;
+  --black-belt: #1a1a1a;
+  --bg: #fafafa;
+  --text: #222;
+  --muted: #666;
+  --border: #ddd;
+  --accent: #2b6cb0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+#app {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+}
+
+.app-header {
+  margin-bottom: 1.5rem;
+}
+
+.status-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+
+.badge.belt-white { background: var(--white-belt); color: #333; }
+.badge.belt-gold { background: var(--gold-belt); color: #3a2c00; }
+.badge.belt-purple { background: var(--purple-belt); color: white; }
+.badge.belt-black { background: var(--black-belt); color: white; }
+
+.overall-progress {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.progress-bar {
+  background: #e5e5e5;
+  border-radius: 999px;
+  height: 10px;
+  overflow: hidden;
+}
+
+.progress-bar.overall {
+  margin-bottom: 1rem;
+}
+
+.progress-fill {
+  background: var(--accent);
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.io-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.btn.secondary {
+  background: #999;
+}
+
+.btn.small {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.file-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.belt-section {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.belt-section.locked {
+  opacity: 0.6;
+}
+
+.belt-section h3 {
+  margin-top: 0;
+}
+
+.belt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stripes {
+  display: flex;
+  gap: 4px;
+}
+
+.stripe-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  display: inline-block;
+}
+
+.stripe-dot.filled {
+  background: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.category h4 {
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.item-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.curriculum-item {
+  border-top: 1px solid #eee;
+  padding: 0.5rem 0;
+}
+
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.item-progress {
+  color: var(--muted);
+  font-weight: normal;
+  font-size: 0.85rem;
+}
+
+.method-list {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.3rem;
+}
+
+.method-check {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.celebrate {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.history {
+  margin-top: 2rem;
+}
+
+.history-entry {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.history-head {
+  cursor: pointer;
+}
+
+.history-date {
+  color: var(--muted);
+}
+
+.journal-text {
+  white-space: pre-wrap;
+  margin: 0.4rem 0;
+}
+
+.snapshot ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.85rem;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal:not([hidden]) {
+  display: flex;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 10px;
+  padding: 1.5rem;
+  max-width: 480px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.modal-content label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.modal-content input,
+.modal-content textarea {
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
