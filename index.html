@@ -7,6 +7,8 @@
   <title>Black Belt Journey | 9 Dragons Kung Fu</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="curriculum.js"></script>
+  <script defer src="progress.js"></script>
+  <script defer src="student-nav.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -18,14 +20,22 @@
       </a>
       <nav class="tracker-nav" aria-label="Student tracker">
         <a href="class-schedule.html">Class Schedule</a>
-        <button class="preview-toggle" type="button" data-action="toggle-preview" aria-controls="timeline stage-panel">Unlock belts</button>
         <a href="#training-path">Training path</a>
+        <a href="principles.html" data-guest-completed hidden>8 Principles</a>
         <a href="#graduation-journal">Journal</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
+    <section class="build-tools" aria-labelledby="build-tools-title">
+      <h2 id="build-tools-title">Build Tools</h2>
+      <div class="build-actions">
+        <button id="preview-toggle" class="preview-toggle" type="button" data-action="toggle-preview" aria-controls="timeline stage-panel">Unlock belts</button>
+        <button class="button quiet" type="button" data-action="reset-progress">Reset All</button>
+      </div>
+    </section>
+
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
         <p class="eyebrow"><span></span> FIRST DEGREE BLACK BELT</p>

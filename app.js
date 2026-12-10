@@ -1,8 +1,3 @@
-const STORAGE_KEY = "9dfd-progress";
-const STAGES = [{ id: "guest", name: "Guest Program", categories: [] }, ...CURRICULUM.belts];
-const ITEMS = getAllItems();
-const STRIPE_BELTS = BELT_ORDER.slice(0, -1);
-
 const ICONS = {
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
   unlock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2m-3.5 10v2"/>',
@@ -16,6 +11,7 @@ const ICONS = {
 };
 
 const byId = (id) => document.getElementById(id);
+const previewToggle = byId("preview-toggle");
 const timeline = byId("timeline");
 const panel = byId("stage-panel");
 const dialog = byId("graduation-dialog");
@@ -52,64 +48,8 @@ function today() {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
-function stageIndex(id) {
-  return STAGES.findIndex((stage) => stage.id === id);
-}
-
 function isFutureStage(id) {
   return stageIndex(id) > stageIndex(state.currentBelt);
-}
-
-function isPracticed(item, method, entry) {
-  if (typeof entry?.[method.id] === "boolean") return entry[method.id];
-  // Older saves and graduation snapshots used the default methods for both weapon forms.
-  return item.methods === WEAPON_FORM_PRACTICE &&
-    TRAINING_METHODS.some(({ id }) => entry?.[id] === true);
-}
-
-function normalizeState(raw) {
-  const checklist = Object.fromEntries(ITEMS.map((item) => {
-    const entry = raw.checklist?.[item.id];
-    const methods = item.methods ?? TRAINING_METHODS;
-    const normalized = Object.fromEntries(methods.map((method) => [
-      method.id, isPracticed(item, method, entry),
-    ]));
-    // Keep earlier general practice without assigning it to a specific technique.
-    for (const { id } of item.legacyMethods ?? []) {
-      if (entry?.[id] === true) normalized[id] = true;
-    }
-    return [item.id, normalized];
-  }));
-  const stripes = Object.fromEntries(STRIPE_BELTS.map((id) => {
-    const entries = raw.stripes?.[id];
-    return [id, Array.isArray(entries) ? entries
-      .filter((entry) => entry && typeof entry === "object")
-      .slice(0, STRIPES_PER_BELT)
-      .map((entry, index) => ({ ...entry, stripeNumber: index + 1 })) : []];
-  }));
-  const guestProgram = { invited: false, invitedDate: null, journal: "", ...raw.guestProgram };
-  const recordedIndex = stageIndex(raw.currentBelt);
-  const whiteProgress = Object.values(checklist).some((methods) => Object.values(methods).some(Boolean));
-  // In older saves White was the default even before the guest invitation.
-  const reachedWhite = guestProgram.invited || whiteProgress || stripes.white.length || recordedIndex > 1;
-  let currentIndex = reachedWhite ? 1 : 0;
-  STRIPE_BELTS.forEach((id) => {
-    const index = stageIndex(id);
-    if (stripes[id].length) currentIndex = Math.max(currentIndex, index);
-    if (stripes[id].length === STRIPES_PER_BELT) currentIndex = Math.max(currentIndex, index + 1);
-  });
-  if (recordedIndex > 1) currentIndex = Math.max(currentIndex, recordedIndex);
-  if (currentIndex > 0) guestProgram.invited = true;
-  return { guestProgram, checklist, stripes, currentBelt: STAGES[currentIndex].id,
-    blackBeltDate: raw.blackBeltDate || stripes.purple[STRIPES_PER_BELT - 1]?.date || null };
-}
-
-function loadState() {
-  try {
-    return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {});
-  } catch {
-    return normalizeState({});
-  }
 }
 
 function saveState(next) {
@@ -128,6 +68,21 @@ function announce(message) {
   clearTimeout(noticeTimeout);
   notice.textContent = message;
   noticeTimeout = setTimeout(() => { notice.textContent = ""; }, 6000);
+}
+
+function renderPreviewToggle() {
+  previewToggle.textContent = previewBelts ? "Lock belts" : "Unlock belts";
+  previewToggle.classList.toggle("is-active", previewBelts);
+}
+
+function resetProgress() {
+  if (!window.confirm("Reset all saved progress and graduation notes in this browser? You’ll return to the start of the Guest Program.")) return;
+  if (!saveState(normalizeState({}))) return;
+
+  previewBelts = false;
+  selectedId = state.currentBelt;
+  render(true);
+  announce("Progress reset. You’re back at the start of the Guest Program.");
 }
 
 function transitionRecord(id) {
@@ -187,32 +142,17 @@ function sectionCard(symbol, title, content) {
   </section>`;
 }
 
-function renderCategory(category, readOnly) {
+function renderCategory(category) {
   return `<div class="curriculum-category">
     <h4>${escapeHtml(category.name)}</h4>
-    ${category.items.map((item) => `<fieldset class="practice-item" ${readOnly ? "disabled" : ""}>
-      <legend>${escapeHtml(item.name)}</legend>
-      <div class="practice-options">
-        ${(item.methods ?? TRAINING_METHODS).map((method) => `<label>
-          <input type="checkbox" data-item="${item.id}" data-method="${method.id}" ${state.checklist[item.id][method.id] ? "checked" : ""}>
-          <span>${method.name}</span>
-        </label>`).join("")}
-      </div>
-    </fieldset>`).join("")}
+    <ul class="topic-list">
+      ${category.items.map((item) => `<li>${escapeHtml(item.name)}
+        ${item.techniques ? `<ul class="topic-list">
+          ${item.techniques.map((technique) => `<li>${escapeHtml(technique.name)}</li>`).join("")}
+        </ul>` : ""}
+      </li>`).join("")}
+    </ul>
   </div>`;
-}
-
-function renderPracticeCount(stage) {
-  const items = stage.categories.flatMap((category) => category.items);
-  let completed = 0;
-  let total = 0;
-  for (const item of items) {
-    for (const { id } of item.methods ?? TRAINING_METHODS) {
-      total += 1;
-      if (state.checklist[item.id][id]) completed += 1;
-    }
-  }
-  return `${completed} of ${total} belt practice checks complete`;
 }
 
 function renderStage(animate = false) {
@@ -233,27 +173,27 @@ function renderStage(animate = false) {
     ].join("");
   } else if (id === "black") {
     const date = dateText(state.blackBeltDate);
-    content = readOnly
+    const milestone = readOnly
       ? sectionCard("lock", "First Degree Black Belt", "<p>This milestone is reached after the final Purple Belt graduation.</p>")
       : sectionCard("check", "First Degree Black Belt achieved", `<p>${date
       ? `Graduated on ${escapeHtml(date)}.` : "You’ve reached the final milestone of this journey."}</p>
       <a class="text-link" href="#graduation-journal">View your graduation journal ${icon("arrow", 15)}</a>`);
+    content = milestone + sectionCard("book", readOnly ? "What you’ll have learned" : "What you’ve learned", `
+      <ul class="topic-list">
+        <li>Five Element Theory</li>
+        <li>All five fundamental punches and all five fundamental kicks</li>
+        <li>Hung Gar Tiger &amp; Crane, including Poison Hands, Iron Body, and five animal sections covering Leopard, Snake, Tiger, Crane, and Dragon</li>
+        <li>Two exotic forms, Five Animal Combination and Fu Jao Pai</li>
+        <li>Two weapon forms, Nan Dao and Fifth Brother Staff</li>
+      </ul>`);
   } else {
-    const attendance = id === "white" ? "Come as often as you like to beginner classes."
-      : "Check with your instructor for your class schedule.";
-    const sharedForms = CURRICULUM.crossCutting;
-    const preview = id === "white"
-      ? '<p class="curriculum-note">You may also be introduced to Five Animal Combination. Its practice checklist is under Gold Belt.</p>' : "";
+    const attendance = stage.attendance ?? "Check with your instructor for your class schedule.";
     content = [
-      sectionCard("calendar", "Attendance", `<p>${attendance}</p>`),
-      sectionCard("book", "What you’ll learn", `<p id="practice-count">${renderPracticeCount(stage)}</p>
-        ${stage.categories.map((category) => renderCategory(category, readOnly)).join("")}${preview}
-        <details class="shared-forms"><summary>${sharedForms.name}</summary>
-          <p>Shared across White, Gold, and Purple Belt.</p>${renderCategory({ name: "Shared forms", items: sharedForms.items }, readOnly)}
-        </details>`),
-      sectionCard("compass", "Important concepts", id === "white"
-        ? "<p>Track each fundamental fist and kick individually. Use Air, BOB, and Wooden Man for items that list those practice methods.</p>"
-        : "<p>Track your belt curriculum practice in the air, on BOB, and on the Wooden Man.</p>"),
+      sectionCard("calendar", "Attendance", `<p>${escapeHtml(attendance)}</p>`),
+      sectionCard("book", "What you’ll learn", `${stage.categories.map(renderCategory).join("")}
+        <div class="shared-forms">
+          ${CURRICULUM.crossCutting.categories.map(renderCategory).join("")}
+        </div>`),
     ].join("");
   }
   panel.innerHTML = `<header class="stage-header">
@@ -297,7 +237,7 @@ function renderJournal() {
   byId("journal-entries").innerHTML = records.length ? records.map((entry) => {
     const practiced = ITEMS.filter((item) => {
       const snapshot = entry.checklistSnapshot?.[item.id];
-      const methods = item.methods ?? TRAINING_METHODS;
+      const methods = item.techniques ?? item.methods ?? TRAINING_METHODS;
       return methods.some((method) => isPracticed(item, method, snapshot)) ||
         item.legacyMethods?.some(({ id }) => snapshot?.[id] === true);
     });
@@ -316,6 +256,8 @@ function renderJournal() {
 }
 
 function render(animate = false) {
+  renderPreviewToggle();
+  renderGuestAccess(state.guestProgram.invited);
   renderProgress();
   renderTimeline();
   renderStage(animate);
@@ -360,7 +302,7 @@ form.addEventListener("submit", (event) => {
     if (!next.stripes[id]?.[index]) return;
     Object.assign(next.stripes[id][index], record);
   } else {
-    next.stripes[id].push({ ...record, stripeNumber: count + 1, checklistSnapshot: next.checklist });
+    next.stripes[id].push({ ...record, stripeNumber: count + 1 });
   }
   const promoted = !editing && (id === "guest" || count + 1 === STRIPES_PER_BELT);
   if (promoted) next.currentBelt = STAGES[stageIndex(id) + 1].id;
@@ -418,12 +360,14 @@ document.addEventListener("click", (event) => {
   switch (action) {
     case "toggle-preview":
       previewBelts = !previewBelts;
-      button.textContent = previewBelts ? "Lock belts" : "Unlock belts";
-      button.classList.toggle("is-active", previewBelts);
+      renderPreviewToggle();
       if (!previewBelts && isFutureStage(selectedId)) selectedId = state.currentBelt;
       renderTimeline();
       renderStage();
       announce(previewBelts ? "All belts are available to preview." : "Belt access follows your recorded graduations.");
+      break;
+    case "reset-progress":
+      resetProgress();
       break;
     case "select":
       if (!previewBelts && isFutureStage(id)) return;
@@ -449,20 +393,6 @@ document.addEventListener("click", (event) => {
     case "import":
       byId("import-input").click();
       break;
-  }
-});
-
-panel.addEventListener("change", (event) => {
-  const input = event.target;
-  const { item, method } = input.dataset;
-  if (!item || !method || isFutureStage(selectedId)) return;
-  const next = { ...state, checklist: {
-    ...state.checklist, [item]: { ...state.checklist[item], [method]: input.checked },
-  } };
-  if (saveState(next)) {
-    byId("practice-count").textContent = renderPracticeCount(STAGES[stageIndex(selectedId)]);
-  } else {
-    input.checked = !input.checked;
   }
 });
 

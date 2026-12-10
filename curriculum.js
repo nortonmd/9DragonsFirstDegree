@@ -1,5 +1,5 @@
 // Single source of truth for the curriculum tree.
-// Belt items use the default training methods unless the curriculum specifies others.
+// Training methods identify practice recorded in earlier versions of the tracker.
 
 const BELT_ORDER = ["white", "gold", "purple", "black"];
 
@@ -19,6 +19,7 @@ const CURRICULUM = {
       id: "white",
       name: "White Belt",
       order: 1,
+      attendance: "Come as often as you like to beginner classes.",
       categories: [
         {
           id: "fundamentals",
@@ -26,9 +27,9 @@ const CURRICULUM = {
           items: [
             {
               id: "white.fists",
-              name: "Fundamental Fists",
+              name: "Punches",
               legacyMethods: TRAINING_METHODS,
-              methods: [
+              techniques: [
                 { id: "arrowFist", name: "Arrow Fist" },
                 { id: "backFist", name: "Back Fist" },
                 { id: "smashingFist", name: "Smashing Fist" },
@@ -38,9 +39,9 @@ const CURRICULUM = {
             },
             {
               id: "white.kicks",
-              name: "Fundamental Kicks",
+              name: "Kicks",
               legacyMethods: TRAINING_METHODS,
-              methods: [
+              techniques: [
                 { id: "frontSnapKick", name: "Front Snap Kick" },
                 { id: "sideKick", name: "Side Kick" },
                 { id: "sideThrustKick", name: "Side Thrust Kick" },
@@ -64,6 +65,7 @@ const CURRICULUM = {
       id: "gold",
       name: "Gold Belt",
       order: 2,
+      attendance: "Beginner and Intermediate classes.",
       categories: [
         {
           id: "hunggar",
@@ -74,29 +76,22 @@ const CURRICULUM = {
             { id: "gold.hunggar.tiger", name: "Section 5: Tiger" },
           ],
         },
-        {
-          id: "exotic",
-          name: "Exotic Forms",
-          items: [
-            {
-              id: "gold.exotic.fiveanimal",
-              name: "Five Animal Combination",
-            },
-          ],
-        },
       ],
     },
     {
       id: "purple",
       name: "Purple Belt",
       order: 3,
+      attendance: "Beginner, Intermediate, and Advanced classes.",
       categories: [
         {
           id: "hunggar",
           name: "Hung Gar Tiger & Crane",
           items: [
-            { id: "purple.hunggar.crane", name: "Section 6: Crane" },
+            { id: "purple.hunggar.crane", name: "Section 6: Crane and Drunken Style" },
             { id: "purple.hunggar.dragon", name: "Section 7: Dragon" },
+          ],
+          legacyItems: [
             { id: "purple.hunggar.drunken", name: "Drunken Style" },
           ],
         },
@@ -111,12 +106,24 @@ const CURRICULUM = {
   ],
   crossCutting: {
     id: "cross",
-    name: "Weapons & Exotic Forms",
-    note: "Taught across White, Gold, and Purple Belt — not tied to one specific belt.",
-    items: [
-      { id: "cross.weapons.nandao", name: "Nan Dao Sword Form", methods: WEAPON_FORM_PRACTICE },
-      { id: "cross.weapons.fifthbrotherstaff", name: "Fifth Brother Staff Form", methods: WEAPON_FORM_PRACTICE },
-      { id: "cross.exotic.fujaopai", name: "Fu Jao Pai (Black Tiger Form)" },
+    categories: [
+      {
+        id: "exotic",
+        name: "Exotic Forms",
+        items: [
+          // The original ID keeps saved practice and graduation snapshots readable.
+          { id: "gold.exotic.fiveanimal", name: "Five Animal Combination" },
+          { id: "cross.exotic.fujaopai", name: "Fu Jao Pai (Black Tiger Claw)" },
+        ],
+      },
+      {
+        id: "weapons",
+        name: "Weapons",
+        items: [
+          { id: "cross.weapons.nandao", name: "Nan Dao Sword", methods: WEAPON_FORM_PRACTICE },
+          { id: "cross.weapons.fifthbrotherstaff", name: "Fifth Brother Staff", methods: WEAPON_FORM_PRACTICE },
+        ],
+      },
     ],
   },
   trainingMethods: TRAINING_METHODS,
@@ -131,13 +138,15 @@ function getAllItems() {
   const items = [];
   CURRICULUM.belts.forEach((belt) => {
     belt.categories.forEach((category) => {
-      category.items.forEach((item) => {
+      [...category.items, ...(category.legacyItems ?? [])].forEach((item) => {
         items.push({ ...item, beltId: belt.id, categoryId: category.id });
       });
     });
   });
-  CURRICULUM.crossCutting.items.forEach((item) => {
-    items.push({ ...item, beltId: "cross", categoryId: "cross" });
+  CURRICULUM.crossCutting.categories.forEach((category) => {
+    category.items.forEach((item) => {
+      items.push({ ...item, beltId: CURRICULUM.crossCutting.id, categoryId: category.id });
+    });
   });
   return items;
 }
