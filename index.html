@@ -21,6 +21,7 @@
       <nav class="tracker-nav" aria-label="Student tracker">
         <a href="class-schedule.html">Class Schedule</a>
         <a href="#training-path">Training path</a>
+        <a href="full-curriculum.html">Full Curriculum</a>
         <a href="principles.html" data-guest-completed hidden>8 Principles</a>
         <a href="#graduation-journal">Journal</a>
       </nav>
@@ -31,7 +32,7 @@
     <section class="build-tools" aria-labelledby="build-tools-title">
       <h2 id="build-tools-title">Build Tools</h2>
       <div class="build-actions">
-        <button id="preview-toggle" class="preview-toggle" type="button" data-action="toggle-preview" aria-controls="timeline stage-panel">Unlock belts</button>
+        <button id="preview-toggle" class="preview-toggle" type="button" data-action="toggle-preview" aria-controls="timeline stage-panel">Lock belts</button>
         <button class="button quiet" type="button" data-action="reset-progress">Reset All</button>
       </div>
     </section>
@@ -73,8 +74,8 @@
       <div class="journal-header">
         <h2 id="journal-heading">Graduation journal</h2>
         <div class="backup-actions">
-          <button class="button quiet" type="button" data-action="export">Export progress</button>
-          <button class="button quiet" type="button" data-action="import">Import progress</button>
+          <button class="button quiet" type="button" data-action="export" title="Export current belt and journal">Export</button>
+          <button class="button quiet" type="button" data-action="import" title="Import current belt and journal">Import</button>
           <input id="import-input" type="file" accept=".json,application/json" hidden>
         </div>
       </div>

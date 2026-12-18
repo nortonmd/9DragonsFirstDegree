@@ -433,3 +433,37 @@ dialog textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.header-inner nav { flex-wrap: wrap; }
+.curriculum { margin-block: 28px 36px; }
+.curriculum-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.curriculum-grid section {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 22px;
+}
+.curriculum-grid h3 { color: var(--accent); margin: 0 0 6px; }
+.curriculum-grid ul { padding-left: 1.2em; }
+.curriculum-grid li::marker { color: var(--accent); }
+.curriculum-grid :is(ul, p) { margin: 0; line-height: 1.7; }
+.curriculum-grid h3:not(:first-child) { margin-top: 16px; }
+.element-cycle { display: block; width: min(100%, 515px); height: auto; margin: 12px auto 0; border-radius: 10px; }
+
+@media (min-width: 661px) {
+  .curriculum-principles {
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+  }
+}
+
+.fundamental { border-bottom: 1px solid var(--line); }
+.fundamental summary { cursor: pointer; padding: 10px 0; font-size: .92rem; font-weight: 650; }
+.fundamental summary::marker { color: var(--accent); }
+.fundamental .topic-list { margin: 0 0 12px 16px; }
+.fundamental + .topic-list { margin-top: 12px; }

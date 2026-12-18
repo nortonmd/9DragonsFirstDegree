@@ -11,9 +11,57 @@ const TRAINING_METHODS = [
 
 const WEAPON_FORM_PRACTICE = [{ id: "practiced", name: "Practiced" }];
 
-const STRIPES_PER_BELT = 3;
+const STRIPES_PER_BELT = { white: 3, gold: 3, purple: 4 };
 
 const CURRICULUM = {
+  guest: {
+    id: "guest",
+    name: "Guest Program",
+    categories: [
+      // Retain the White Belt item IDs for historical practice records.
+      {
+        id: "fundamentals",
+        name: "Fundamentals",
+        items: [
+          {
+            id: "white.fists",
+            name: "Hand Attacks",
+            legacyMethods: TRAINING_METHODS,
+            techniques: [
+              { id: "arrowFist", name: "Arrow Fist" },
+              { id: "backFist", name: "Back Fist" },
+              { id: "smashingFist", name: "Smashing Fist" },
+              { id: "splittingFist", name: "Splitting Fist" },
+              { id: "drillingFist", name: "Drilling Fist" },
+            ],
+          },
+          {
+            id: "white.kicks",
+            name: "Kicks",
+            legacyMethods: TRAINING_METHODS,
+            techniques: [
+              { id: "frontSnapKick", name: "Front Snap Kick" },
+              { id: "sideKick", name: "Side Kick" },
+              { id: "sideThrustKick", name: "Side Thrust Kick" },
+              { id: "inwardFanKick", name: "Inward Fan Kick" },
+              { id: "outwardFanKick", name: "Outward Fan Kick" },
+            ],
+          },
+          {
+            id: "guest.stances",
+            name: "Stances",
+            techniques: [
+              { id: "horse", name: "Horse" },
+              { id: "frontBow", name: "Front Bow" },
+              { id: "balance", name: "Balance" },
+              { id: "cat", name: "Cat" },
+              { id: "twisted", name: "Twisted" },
+            ],
+          },
+        ],
+      },
+    ],
+  },
   belts: [
     {
       id: "white",
@@ -21,36 +69,6 @@ const CURRICULUM = {
       order: 1,
       attendance: "Come as often as you like to beginner classes.",
       categories: [
-        {
-          id: "fundamentals",
-          name: "Fundamentals",
-          items: [
-            {
-              id: "white.fists",
-              name: "Punches",
-              legacyMethods: TRAINING_METHODS,
-              techniques: [
-                { id: "arrowFist", name: "Arrow Fist" },
-                { id: "backFist", name: "Back Fist" },
-                { id: "smashingFist", name: "Smashing Fist" },
-                { id: "splittingFist", name: "Splitting Fist" },
-                { id: "drillingFist", name: "Drilling Fist" },
-              ],
-            },
-            {
-              id: "white.kicks",
-              name: "Kicks",
-              legacyMethods: TRAINING_METHODS,
-              techniques: [
-                { id: "frontSnapKick", name: "Front Snap Kick" },
-                { id: "sideKick", name: "Side Kick" },
-                { id: "sideThrustKick", name: "Side Thrust Kick" },
-                { id: "inwardFanKick", name: "Inward Fan Kick" },
-                { id: "outwardFanKick", name: "Outward Fan Kick" },
-              ],
-            },
-          ],
-        },
         {
           id: "hunggar",
           name: "Hung Gar Tiger & Crane",
@@ -73,7 +91,6 @@ const CURRICULUM = {
           items: [
             { id: "gold.hunggar.leopard", name: "Section 3: Leopard" },
             { id: "gold.hunggar.snake", name: "Section 4: Snake" },
-            { id: "gold.hunggar.tiger", name: "Section 5: Tiger" },
           ],
         },
       ],
@@ -88,6 +105,8 @@ const CURRICULUM = {
           id: "hunggar",
           name: "Hung Gar Tiger & Crane",
           items: [
+            // Keep the original ID for saved practice records.
+            { id: "gold.hunggar.tiger", name: "Section 5: Tiger" },
             { id: "purple.hunggar.crane", name: "Section 6: Crane and Drunken Style" },
             { id: "purple.hunggar.dragon", name: "Section 7: Dragon" },
           ],
@@ -136,7 +155,7 @@ function getBeltById(beltId) {
 
 function getAllItems() {
   const items = [];
-  CURRICULUM.belts.forEach((belt) => {
+  [CURRICULUM.guest, ...CURRICULUM.belts].forEach((belt) => {
     belt.categories.forEach((category) => {
       [...category.items, ...(category.legacyItems ?? [])].forEach((item) => {
         items.push({ ...item, beltId: belt.id, categoryId: category.id });

@@ -1,5 +1,5 @@
 const STORAGE_KEY = "9dfd-progress";
-const STAGES = [{ id: "guest", name: "Guest Program", categories: [] }, ...CURRICULUM.belts];
+const STAGES = [CURRICULUM.guest, ...CURRICULUM.belts];
 const ITEMS = getAllItems();
 const STRIPE_BELTS = BELT_ORDER.slice(0, -1);
 
@@ -31,7 +31,7 @@ function normalizeState(raw) {
     const entries = raw.stripes?.[id];
     return [id, Array.isArray(entries) ? entries
       .filter((entry) => entry && typeof entry === "object")
-      .slice(0, STRIPES_PER_BELT)
+      .slice(0, STRIPES_PER_BELT[id])
       .map((entry, index) => ({ ...entry, stripeNumber: index + 1 })) : []];
   }));
   const guestProgram = { invited: false, invitedDate: null, journal: "", ...raw.guestProgram };
@@ -43,12 +43,22 @@ function normalizeState(raw) {
   STRIPE_BELTS.forEach((id) => {
     const index = stageIndex(id);
     if (stripes[id].length) currentIndex = Math.max(currentIndex, index);
-    if (stripes[id].length === STRIPES_PER_BELT) currentIndex = Math.max(currentIndex, index + 1);
+
   });
   if (recordedIndex > 1) currentIndex = Math.max(currentIndex, recordedIndex);
   if (currentIndex > 0) guestProgram.invited = true;
-  return { guestProgram, checklist, stripes, currentBelt: STAGES[currentIndex].id,
-    blackBeltDate: raw.blackBeltDate || stripes.purple[STRIPES_PER_BELT - 1]?.date || null };
+  // Older saves used the final stripe as the graduation record.
+  const graduations = {};
+  for (const id of STRIPE_BELTS) {
+    if (stageIndex(id) >= currentIndex) continue;
+    const entries = stripes[id];
+    const legacy = entries.length === STRIPES_PER_BELT[id] || (id === "purple" && entries.length === 3);
+    if (raw.graduations?.[id]) graduations[id] = raw.graduations[id];
+    else if (legacy) graduations[id] = { ...entries.at(-1), combined: true };
+  }
+  return { guestProgram, checklist, stripes, graduations, currentBelt: STAGES[currentIndex].id,
+    blackBeltDate: raw.blackBeltDate || graduations.purple?.date || null };
+
 }
 
 function loadState() {
@@ -57,4 +67,41 @@ function loadState() {
   } catch {
     return normalizeState({});
   }
+}
+
+function createBackup({ currentBelt, guestProgram, stripes, graduations, blackBeltDate }) {
+  const journal = { guestProgram, stripes, graduations };
+  // Some early records only stored the Black Belt date on the student profile.
+  if (blackBeltDate && blackBeltDate !== graduations.purple?.date) journal.blackBeltDate = blackBeltDate;
+  return { currentBelt, journal };
+}
+
+function readBackup(raw) {
+  const invalid = () => { throw new Error("Invalid progress file"); };
+  const object = (value) => value && typeof value === "object" && !Array.isArray(value);
+  const validEntry = (entry) => object(entry) &&
+    (entry.date == null || typeof entry.date === "string") &&
+    (entry.journal == null || typeof entry.journal === "string");
+
+  if (!object(raw) || stageIndex(raw.currentBelt) < 0) invalid();
+  const legacy = !("journal" in raw);
+  const journal = legacy ? raw : raw.journal;
+  if (legacy && !object(raw.checklist)) invalid();
+  if (!object(journal) || !object(journal.stripes)) invalid();
+  const { guestProgram, stripes, graduations, blackBeltDate } = journal;
+  if (!legacy && (!object(graduations) || !object(guestProgram) ||
+      guestProgram.invited !== (raw.currentBelt !== "guest"))) invalid();
+  if (guestProgram != null && (!validEntry(guestProgram) ||
+      (guestProgram.invitedDate != null && typeof guestProgram.invitedDate !== "string"))) invalid();
+  if (blackBeltDate != null && typeof blackBeltDate !== "string") invalid();
+  for (const id of STRIPE_BELTS) {
+    const entries = stripes[id];
+    if (legacy && entries == null) continue;
+    if (!Array.isArray(entries) || entries.length > STRIPES_PER_BELT[id] || !entries.every(validEntry)) invalid();
+    if (entries.length && stageIndex(id) > stageIndex(raw.currentBelt)) invalid();
+    if (graduations?.[id] != null && (!validEntry(graduations[id]) ||
+        stageIndex(id) >= stageIndex(raw.currentBelt))) invalid();
+  }
+  return normalizeState({ currentBelt: raw.currentBelt, guestProgram, stripes, graduations,
+    blackBeltDate, checklist: legacy ? raw.checklist : undefined });
 }

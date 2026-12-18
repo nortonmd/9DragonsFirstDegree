@@ -4,8 +4,10 @@ A single-student progress tracker for the academy's path from Guest Program thro
 White, Gold, and Purple Belt to First Degree Black Belt.
 
 No build step, no backend. All progress is stored in your browser's `localStorage`.
-Use the **Export** / **Import** buttons to back up your progress or move it to another
-device/browser.
+Use the **Export** / **Import** buttons to move your current belt and graduation journal
+between browsers. The journal includes stripe counts, graduation dates, notes and
+any historical practice snapshots. New exports omit the standalone practice
+checklist. Older progress backups can still be imported.
 
 ## Running locally
 

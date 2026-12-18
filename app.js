@@ -21,7 +21,7 @@ const feedbackInput = byId("graduation-feedback");
 
 let state = loadState();
 let selectedId = state.currentBelt;
-let previewBelts = false;
+let previewBelts = true;
 let graduationTarget;
 let dialogTrigger;
 let noticeTimeout;
@@ -79,10 +79,16 @@ function resetProgress() {
   if (!window.confirm("Reset all saved progress and graduation notes in this browser? You’ll return to the start of the Guest Program.")) return;
   if (!saveState(normalizeState({}))) return;
 
-  previewBelts = false;
+  previewBelts = true;
   selectedId = state.currentBelt;
   render(true);
   announce("Progress reset. You’re back at the start of the Guest Program.");
+}
+
+function stripeGoal(id) {
+  // Preserve graduations earned under the previous three-stripe Purple Belt curriculum.
+  if (id === "purple" && state.currentBelt === "black" && state.stripes.purple.length === 3) return 3;
+  return STRIPES_PER_BELT[id];
 }
 
 function transitionRecord(id) {
@@ -90,7 +96,15 @@ function transitionRecord(id) {
     const guest = state.guestProgram;
     return guest.invited ? { date: guest.invitedDate, journal: guest.journal } : null;
   }
-  return state.stripes[id]?.[STRIPES_PER_BELT - 1] || null;
+  return state.graduations[id] || null;
+}
+
+function readyToGraduate(id) {
+  return id === "guest" || state.stripes[id]?.length === stripeGoal(id);
+}
+
+function logLabel(id) {
+  return readyToGraduate(id) ? "Log graduation" : "Log Stripe Graduation";
 }
 
 function transitionLabel(id) {
@@ -106,10 +120,10 @@ function renderTimeline() {
     const stripeCount = state.stripes[id]?.length;
     const description = canPreview ? "Preview available" : status === "locked" ? "Locked" : status === "complete" ? "Completed"
       : stripeCount === undefined ? (id === "black" ? "First Degree achieved" : "Current stage")
-      : `Current stage · ${stripeCount}/${STRIPES_PER_BELT} stripes`;
+      : `Current stage · ${stripeCount}/${stripeGoal(id)} stripes`;
     const hasGate = index < STAGES.length - 1;
     const gateIcon = status === "complete" ? "unlock" : "lock";
-    const gateText = status === "current" ? "Log graduation" : status === "complete" ? "Graduation recorded" : "Graduation";
+    const gateText = status === "current" ? logLabel(id) : status === "complete" ? "Graduation recorded" : "Graduation";
     const gateRecord = transitionRecord(id);
     return `<li class="timeline-step ${canPreview ? "preview" : status} ${hasGate ? "has-gate" : ""}">
       <button type="button" class="stage-node ${id}" data-action="select" data-id="${id}" aria-controls="stage-panel"
@@ -143,14 +157,19 @@ function sectionCard(symbol, title, content) {
 }
 
 function renderCategory(category) {
+  if (category.id === "fundamentals") {
+    return category.items.map(({ name, techniques }) => `
+      <details class="fundamental">
+        <summary>${techniques.length} ${escapeHtml(name)}</summary>
+        <ul class="topic-list">
+          ${techniques.map((technique) => `<li>${escapeHtml(technique.name)}</li>`).join("")}
+        </ul>
+      </details>`).join("");
+  }
   return `<div class="curriculum-category">
     <h4>${escapeHtml(category.name)}</h4>
     <ul class="topic-list">
-      ${category.items.map((item) => `<li>${escapeHtml(item.name)}
-        ${item.techniques ? `<ul class="topic-list">
-          ${item.techniques.map((technique) => `<li>${escapeHtml(technique.name)}</li>`).join("")}
-        </ul>` : ""}
-      </li>`).join("")}
+      ${category.items.map((item) => `<li>${escapeHtml(item.name)}</li>`).join("")}
     </ul>
   </div>`;
 }
@@ -166,10 +185,15 @@ function renderStage(animate = false) {
   if (id === "guest") {
     content = [
       sectionCard("calendar", "Attendance", "<p>Come two nights a week and stay for class.</p>"),
-      sectionCard("book", "What you’ll learn", `<ul class="topic-list">
-        <li>Basic punching techniques</li><li>Basic kicks</li><li>Training equipment: rings, Wooden Man, and Body Opponent Bag (BOB)</li>
+      sectionCard("book", "What you’ll learn", `${stage.categories.map(renderCategory).join("")}
+      <details class="fundamental">
+        <summary>5 Elements</summary>
+        <img class="element-cycle" src="images/five-elements.png" width="1030" height="1030"
+          alt="Creation cycle: Wood feeds Fire, Fire creates Earth, Earth yields Metal, Metal produces Water, and Water nourishes Wood.">
+      </details>
+      <ul class="topic-list">
+        <li>Training equipment: Rings, Wooden Man, and Body Opponent Bag (BOB)</li>
       </ul>`),
-      sectionCard("compass", "Important concepts", "<p>Five Elements</p>"),
     ].join("");
   } else if (id === "black") {
     const date = dateText(state.blackBeltDate);
@@ -178,13 +202,24 @@ function renderStage(animate = false) {
       : sectionCard("check", "First Degree Black Belt achieved", `<p>${date
       ? `Graduated on ${escapeHtml(date)}.` : "You’ve reached the final milestone of this journey."}</p>
       <a class="text-link" href="#graduation-journal">View your graduation journal ${icon("arrow", 15)}</a>`);
-    content = milestone + sectionCard("book", readOnly ? "What you’ll have learned" : "What you’ve learned", `
+    const preparation = sectionCard("belt", "Preparing for your Black Belt Graduation", `
+      <ol class="topic-list">
+        <li>Hung Gar form wearing 10 Iron Rings.</li>
+        <li>Hung Gar form on the raised platform known as “The Sleeping Cow.”</li>
+        <li>Balance Stance for 5 minutes on each leg.</li>
+        <li>Horse Stance for 5 minutes.</li>
+        <li>Sparring</li>
+      </ol>`);
+    const cognitiveExam = sectionCard("book", "Cognitive Exam",
+      "<p>Write your paper on the 8 Principles of Success.</p>");
+    content = milestone + preparation + cognitiveExam + sectionCard("book", readOnly ? "What you’ll have learned" : "What you’ve learned", `
       <ul class="topic-list">
-        <li>Five Element Theory</li>
-        <li>All five fundamental punches and all five fundamental kicks</li>
-        <li>Hung Gar Tiger &amp; Crane, including Poison Hands, Iron Body, and five animal sections covering Leopard, Snake, Tiger, Crane, and Dragon</li>
-        <li>Two exotic forms, Five Animal Combination and Fu Jao Pai</li>
-        <li>Two weapon forms, Nan Dao and Fifth Brother Staff</li>
+        <li>5 Element Theory</li>
+        <li>5 Hand attacks, Kicks, and Stances</li>
+        <li>Hung Gar Tiger &amp; Crane Form</li>
+        <li>2 Exotic Forms</li>
+        <li>2 Weapon Forms</li>
+        <li>8 Principles of Success</li>
       </ul>`);
   } else {
     const attendance = stage.attendance ?? "Check with your instructor for your class schedule.";
@@ -199,19 +234,19 @@ function renderStage(animate = false) {
   panel.innerHTML = `<header class="stage-header">
       <div><span class="stage-label ${id}">${readOnly ? "Belt preview" : current ? "Current stage" : "Completed stage"}</span>
       <h2 id="stage-heading">${name}</h2></div>
-      ${stripeCount === undefined ? "" : `<div class="stripe-status" aria-label="${stripeCount} of ${STRIPES_PER_BELT} stripes">
-        <div class="stripe-marks" aria-hidden="true">${Array.from({ length: STRIPES_PER_BELT }, (_, index) =>
-          `<i class="${index < stripeCount ? "earned" : ""}"></i>`).join("")}</div><small>${stripeCount}/${STRIPES_PER_BELT} stripes</small>
+      ${stripeCount === undefined ? "" : `<div class="stripe-status" aria-label="${stripeCount} of ${stripeGoal(id)} stripes">
+        <div class="stripe-marks" aria-hidden="true">${Array.from({ length: stripeGoal(id) }, (_, index) =>
+          `<i class="${index < stripeCount ? "earned" : ""}"></i>`).join("")}</div><small>${stripeCount}/${stripeGoal(id)} stripes</small>
       </div>`}
     </header>
     <div class="stage-cards">${content}</div>
     ${current && id !== "black" ? `<div class="stage-footer">
-      <div><strong>Next graduation</strong><p>${id === "guest"
+      <div><strong>Next step</strong><p>${id === "guest"
         ? "Record your invitation to unlock White Belt."
-        : stripeCount + 1 === STRIPES_PER_BELT
-          ? `Stripe ${STRIPES_PER_BELT} unlocks ${STAGES[stageIndex(id) + 1].name}.`
-          : `Record stripe ${stripeCount + 1} of ${STRIPES_PER_BELT}.`}</p></div>
-      <button class="button primary" type="button" data-action="graduate" data-id="${id}">Log graduation ${icon("arrow", 17)}</button>
+        : readyToGraduate(id)
+          ? `Record your graduation to advance to ${STAGES[stageIndex(id) + 1].name}.`
+          : `Record stripe ${stripeCount + 1} of ${stripeGoal(id)}.`}</p></div>
+      <button class="button primary" type="button" data-action="graduate" data-id="${id}">${logLabel(id)} ${icon("arrow", 17)}</button>
     </div>` : ""}`;
 }
 
@@ -220,13 +255,14 @@ function journalRecords() {
   const guest = transitionRecord("guest");
   if (guest) records.push({ ...guest, id: "guest", title: "Guest Program → White Belt" });
   STRIPE_BELTS.forEach((id) => {
+    const stage = STAGES[stageIndex(id)];
+    const graduation = transitionRecord(id);
     state.stripes[id].forEach((entry, index) => {
-      const stage = STAGES[stageIndex(id)];
-      const promoted = index === STRIPES_PER_BELT - 1;
-      records.push({ ...entry, id, index, title: promoted
-        ? `${stage.name} → ${STAGES[stageIndex(id) + 1].name}`
-        : `${stage.name} · Stripe ${index + 1}` });
+      if (graduation?.combined && index === state.stripes[id].length - 1) return;
+      records.push({ ...entry, id, index, title: `${stage.name} · Stripe ${index + 1}` });
     });
+    if (graduation) records.push({ ...graduation, id, index: state.stripes[id].length,
+      transition: true, title: `${stage.name} → ${STAGES[stageIndex(id) + 1].name}` });
   });
   return records.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) ||
     stageIndex(b.id) - stageIndex(a.id) || b.index - a.index);
@@ -249,8 +285,8 @@ function renderJournal() {
           <ul>${practiced.map((item) => `<li>${escapeHtml(item.name)}</li>`).join("")}</ul>
         </details>` : ""}
       </div>
-      <button class="button quiet" type="button" data-action="edit" data-id="${entry.id}" data-index="${entry.index ?? ""}"
-        aria-label="Edit ${entry.title} graduation">Edit</button>
+      <button class="button quiet" type="button" data-action="${entry.transition || entry.id === "guest" ? "edit-transition" : "edit"}" data-id="${entry.id}" data-index="${entry.index ?? ""}"
+        aria-label="Edit ${entry.title}">Edit</button>
     </article>`;
   }).join("") : `<div class="journal-empty">${icon("book")}<p>No graduations recorded yet.</p></div>`;
 }
@@ -267,19 +303,22 @@ function render(animate = false) {
 function openGraduation(button) {
   const { action, id } = button.dataset;
   const editing = action !== "graduate";
-  const index = action === "edit-transition" ? STRIPES_PER_BELT - 1 : Number(button.dataset.index);
-  const record = editing ? id === "guest" ? transitionRecord(id) : state.stripes[id]?.[index] : null;
+  const transition = editing ? action === "edit-transition" : readyToGraduate(id);
+  const index = Number(button.dataset.index);
+  const record = editing ? transition ? transitionRecord(id) : state.stripes[id]?.[index] : null;
   if (editing ? !record : id !== state.currentBelt || id === "black") return;
 
   dialogTrigger = button;
-  graduationTarget = { id, index, editing, count: state.stripes[id]?.length };
+  graduationTarget = { id, index, editing, transition, count: state.stripes[id]?.length };
   const stage = STAGES[stageIndex(id)];
   const stripe = editing ? index + 1 : graduationTarget.count + 1;
-  const advances = id === "guest" || stripe === STRIPES_PER_BELT;
-  byId("graduation-title").textContent = id === "guest" ? "Guest Program graduation" : `${stage.name} · Stripe ${stripe}`;
-  byId("graduation-description").textContent = editing ? "Update your graduation record."
-    : advances ? `Save your graduation to unlock ${STAGES[stageIndex(id) + 1].name}.`
-    : `Record stripe ${stripe} of ${STRIPES_PER_BELT} for ${stage.name}.`;
+  const kind = transition ? "graduation" : "stripe";
+  byId("graduation-title").textContent = transition ? `${stage.name} graduation` : `${stage.name} · Stripe ${stripe}`;
+  form.querySelector('label[for="graduation-date"]').textContent = transition ? "Graduation date" : "Stripe date";
+  form.querySelector('[type="submit"]').textContent = `Save ${kind}`;
+  byId("graduation-description").textContent = editing ? `Update your ${kind} record.`
+    : transition ? `Save your graduation to unlock ${STAGES[stageIndex(id) + 1].name}.`
+    : `Record stripe ${stripe} of ${stripeGoal(id)} for ${stage.name}.`;
   dateInput.value = record?.date || today();
   feedbackInput.value = record?.journal || "";
   byId("graduation-error").hidden = true;
@@ -288,7 +327,7 @@ function openGraduation(button) {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  const { id, index, editing, count } = graduationTarget;
+  const { id, index, editing, transition, count } = graduationTarget;
   const record = { date: dateInput.value, journal: feedbackInput.value.trim() };
   const next = JSON.parse(JSON.stringify(state));
   if (!editing && (id !== next.currentBelt || count !== next.stripes[id]?.length)) {
@@ -298,15 +337,18 @@ form.addEventListener("submit", (event) => {
   }
   if (id === "guest") {
     next.guestProgram = { invited: true, invitedDate: record.date, journal: record.journal };
+  } else if (transition) {
+    next.graduations[id] = { ...next.graduations[id], ...record };
+    if (next.graduations[id].combined) Object.assign(next.stripes[id].at(-1), record);
   } else if (editing) {
     if (!next.stripes[id]?.[index]) return;
     Object.assign(next.stripes[id][index], record);
   } else {
     next.stripes[id].push({ ...record, stripeNumber: count + 1 });
   }
-  const promoted = !editing && (id === "guest" || count + 1 === STRIPES_PER_BELT);
+  const promoted = !editing && transition;
   if (promoted) next.currentBelt = STAGES[stageIndex(id) + 1].id;
-  if (id === "purple" && (editing ? index === STRIPES_PER_BELT - 1 : promoted)) next.blackBeltDate = record.date;
+  if (id === "purple" && transition) next.blackBeltDate = record.date;
   if (!saveState(next)) {
     byId("graduation-error").hidden = false;
     return;
@@ -321,11 +363,11 @@ form.addEventListener("submit", (event) => {
     button.dataset.id === id && button.dataset.index === recordIndex && !button.disabled);
   const node = timeline.querySelector('[aria-pressed="true"]');
   (promoted ? node : replacement || node).focus({ preventScroll: !promoted });
-  announce(promoted ? `Graduation saved. ${STAGES[stageIndex(selectedId)].name} unlocked.` : "Graduation saved.");
+  announce(promoted ? `Graduation saved. ${STAGES[stageIndex(selectedId)].name} unlocked.` : transition ? "Graduation saved." : "Stripe saved.");
 });
 
 function exportProgress() {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+  const url = URL.createObjectURL(new Blob([JSON.stringify(createBackup(state), null, 2)], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
   link.download = `black-belt-progress-${today()}.json`;
@@ -338,12 +380,9 @@ byId("import-input").addEventListener("change", async (event) => {
   event.target.value = "";
   if (!file) return;
   try {
-    const raw = JSON.parse(await file.text());
-    if (!raw || !STAGES.some(({ id }) => id === raw.currentBelt) ||
-        !raw.checklist || typeof raw.checklist !== "object" ||
-        !raw.stripes || typeof raw.stripes !== "object") throw new Error("Invalid progress file");
-    if (!window.confirm("Replace the progress saved in this browser with this backup?")) return;
-    if (saveState(normalizeState(raw))) {
+    const restored = readBackup(JSON.parse(await file.text()));
+    if (!window.confirm("Replace your current belt and journal with this backup?")) return;
+    if (saveState(restored)) {
       selectedId = state.currentBelt;
       render(true);
       announce("Progress imported.");
