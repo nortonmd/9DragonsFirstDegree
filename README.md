@@ -32,3 +32,12 @@ python3 -m http.server
 
 Your progress lives only in the browser you're using — clearing site data or switching
 browsers/devices means starting over unless you've exported a backup first.
+
+## Site version
+
+The initial version is 0.7.0, based on seven commits. In a new clone, run
+`git config --local core.hooksPath .githooks` once to enable automatic versioning.
+The pre-commit hook counts staged additions plus deletions, excluding the generated
+`version.js`. Under 20 lines bumps the patch, 20–100 bumps the minor, and over
+100 bumps the major. Lower numbers reset to zero. Binary changes contribute
+zero lines. Commits made through GitHub or with hooks disabled skip the bump.

@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+
+# The first commit containing version.js establishes the baseline.
+git cat-file -e HEAD:version.js 2>/dev/null || exit 0
+git diff --cached --quiet -- . ':(exclude)version.js' && exit 0
+old=$(git show HEAD:version.js)
+stats=$(git diff --cached --numstat -- . ':(exclude)version.js')
+next=$(printf '%s\n' "$stats" | awk -v version="$old" '
+  BEGIN {
+    if (version !~ /^const SITE_VERSION = "[0-9]+\.[0-9]+\.[0-9]+";$/) exit 1
+    split(version, fields, /"/)
+    split(fields[2], v, /[.]/)
+  }
+  { lines += $1 + $2 }
+  END {
+    if (lines > 100) { v[1]++; v[2] = v[3] = 0 }
+    else if (lines >= 20) { v[2]++; v[3] = 0 }
+    else v[3]++
+    printf "%d.%d.%d", v[1], v[2], v[3]
+  }')
+printf 'const SITE_VERSION = "%s";\n' "$next" > version.js
+git add -- version.js

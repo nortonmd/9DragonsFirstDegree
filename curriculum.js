@@ -108,11 +108,11 @@ const CURRICULUM = {
           items: [
             // Keep the original ID for saved practice records.
             { id: "gold.hunggar.tiger", name: "Section 5: Tiger" },
-            { id: "purple.hunggar.crane", name: "Section 6: Crane and Drunken Style" },
+            { id: "purple.hunggar.crane", name: "Section 6: Crane and Drunken" },
             { id: "purple.hunggar.dragon", name: "Section 7: Dragon" },
           ],
           legacyItems: [
-            { id: "purple.hunggar.drunken", name: "Drunken Style" },
+            { id: "purple.hunggar.drunken", name: "Drunken" },
           ],
         },
       ],

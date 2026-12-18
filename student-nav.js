@@ -15,3 +15,10 @@ window.addEventListener("pageshow", refreshGuestAccess);
 window.addEventListener("storage", (event) => {
   if (event.key === STORAGE_KEY || event.key === null) refreshGuestAccess();
 });
+
+const pageFooter = document.querySelector("main > footer") || document.createElement("footer");
+if (!pageFooter.isConnected) document.querySelector("main").append(pageFooter);
+const versionLabel = document.createElement("small");
+versionLabel.className = "site-version";
+versionLabel.textContent = `Version ${SITE_VERSION}`;
+pageFooter.append(versionLabel);
