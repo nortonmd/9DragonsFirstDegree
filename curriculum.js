@@ -130,12 +130,12 @@ const CURRICULUM = {
       white: { "cross.weapons.nandao": "Nan Dao Sword (Run 1)" },
       gold: {
         "cross.weapons.nandao": "Nan Dao Sword (Run 2)",
-        "cross.weapons.fifthbrotherstaff": "5th Brother Staff (Runs 1 through 5)",
+        "cross.weapons.fifthbrotherstaff": "5th Brother Staff (Runs 1 - 5)",
       },
       purple: {
         "cross.exotic.fujaopai": "Fu Jao Pai (Black Tiger Claw)",
-        "cross.weapons.nandao": "Nan Dao Sword (Runs 3 and 4)",
-        "cross.weapons.fifthbrotherstaff": "5th Brother Staff (Runs 6 through 10)",
+        "cross.weapons.nandao": "Nan Dao Sword (Runs 3 & 4)",
+        "cross.weapons.fifthbrotherstaff": "5th Brother Staff (Runs 6 - 10)",
       },
     },
     categories: [
