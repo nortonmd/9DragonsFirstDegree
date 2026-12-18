@@ -91,6 +91,7 @@ const CURRICULUM = {
           items: [
             { id: "gold.hunggar.leopard", name: "Section 3: Leopard" },
             { id: "gold.hunggar.snake", name: "Section 4: Snake" },
+            { id: "gold.exotic.fiveanimal", name: "5 Animal Combination" },
           ],
         },
       ],
@@ -125,6 +126,18 @@ const CURRICULUM = {
   ],
   crossCutting: {
     id: "cross",
+    formsByBelt: {
+      white: { "cross.weapons.nandao": "Nan Dao Sword (Run 1)" },
+      gold: {
+        "cross.weapons.nandao": "Nan Dao Sword (Run 2)",
+        "cross.weapons.fifthbrotherstaff": "5th Brother Staff (Runs 1 through 5)",
+      },
+      purple: {
+        "cross.exotic.fujaopai": "Fu Jao Pai (Black Tiger Claw)",
+        "cross.weapons.nandao": "Nan Dao Sword (Runs 3 and 4)",
+        "cross.weapons.fifthbrotherstaff": "5th Brother Staff (Runs 6 through 10)",
+      },
+    },
     categories: [
       {
         id: "exotic",
@@ -164,6 +177,8 @@ function getAllItems() {
   });
   CURRICULUM.crossCutting.categories.forEach((category) => {
     category.items.forEach((item) => {
+      // Shared forms already listed under a belt use the same practice record.
+      if (items.some(existing => existing.id === item.id)) return;
       items.push({ ...item, beltId: CURRICULUM.crossCutting.id, categoryId: category.id });
     });
   });
@@ -180,4 +195,16 @@ function getItemsForBelt(beltId) {
     });
   });
   return items;
+}
+
+function sharedFormsForBelt(id) {
+  const { categories, formsByBelt } = CURRICULUM.crossCutting;
+  const forms = formsByBelt[id];
+  if (!forms) return categories;
+  return categories.map(category => ({
+    ...category,
+    items: category.items
+      .filter(item => forms[item.id])
+      .map(item => ({ ...item, name: forms[item.id] })),
+  })).filter(category => category.items.length);
 }

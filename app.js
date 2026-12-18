@@ -227,7 +227,7 @@ function renderStage(animate = false) {
       sectionCard("calendar", "Attendance", `<p>${escapeHtml(attendance)}</p>`),
       sectionCard("book", "What you’ll learn", `${stage.categories.map(renderCategory).join("")}
         <div class="shared-forms">
-          ${CURRICULUM.crossCutting.categories.map(renderCategory).join("")}
+          ${sharedFormsForBelt(id).map(renderCategory).join("")}
         </div>`),
     ].join("");
   }

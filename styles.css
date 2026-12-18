@@ -455,6 +455,20 @@ dialog textarea { resize: vertical; }
 .curriculum-grid h3:not(:first-child) { margin-top: 16px; }
 .element-cycle { display: block; width: min(100%, 515px); height: auto; margin: 12px auto 0; border-radius: 10px; }
 
+.principles-heading { font-size: 1.5rem; }
+.curriculum-principles {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.curriculum-principles li {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
 @media (min-width: 661px) {
   .curriculum-principles {
     grid-template-rows: repeat(4, auto);
