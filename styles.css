@@ -67,7 +67,7 @@ nav a:hover, .text-link:hover { color: var(--accent); text-decoration: underline
 .build-tools h2 { font: 700 .84rem/1.3 system-ui, sans-serif; letter-spacing: 0; }
 .build-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .build-actions button { min-height: 32px; padding: 4px 9px; }
-.build-tools + .hero { margin-top: 14px; }
+.build-tools + .progress-strip { margin-top: 14px; }
 
 .hero {
   position: relative;
@@ -485,3 +485,73 @@ dialog textarea { resize: vertical; }
 .fundamental .topic-list { margin: 0 0 12px 16px; }
 .fundamental + .topic-list { margin-top: 12px; }
 .site-version { display: block; margin-top: 6px; font-size: .78rem; }
+
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/source-sans-3.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("fonts/source-serif-4.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("fonts/barlow-condensed.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+.type-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--background);
+}
+.type-options button {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  padding: 6px 14px;
+  min-height: 40px;
+  font: 600 16px/1.2 system-ui, sans-serif;
+}
+.type-options [data-type="academy"] { font-family: "Source Serif 4", Georgia, serif; }
+.type-options [data-type="modern"] { font: 700 17px "Source Sans 3", sans-serif; }
+.type-options [data-type="athletic"] { font: 600 19px "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.type-options [data-type="original"] { font-family: 'Iowan Old Style', Palatino, Georgia, serif; }
+.type-options button:hover { background: var(--blush); }
+.type-options button[aria-pressed="true"] { background: var(--accent); color: white; }
+@media (max-width: 760px) {
+  .type-options { order: 1; width: 100%; }
+  .type-options button { padding-inline: 2px; }
+}
+@media (max-width: 420px) {
+  .type-options { grid-template-columns: repeat(2, 1fr); }
+}
+
+:root:is([data-type="academy"], [data-type="modern"], [data-type="athletic"]) {
+  --serif: "Source Serif 4", Georgia, serif;
+  --muted: #51463e;
+  font: 106.25%/1.55 "Source Sans 3", system-ui, sans-serif;
+}
+:root[data-type="modern"] {
+  --serif: "Source Sans 3", system-ui, sans-serif;
+  font-size: 112.5%;
+}
+:root[data-type="athletic"] { --serif: "Barlow Condensed", sans-serif; }
+:root:where([data-type]:not([data-type="original"])) :is(h1, h2) { letter-spacing: -.02em; line-height: 1.08; }
+:root:where([data-type]:not([data-type="original"])) .hero h1 { font-size: clamp(1.9rem, 6vw, 4rem); }
+:root:where([data-type]:not([data-type="original"])) :is(.card-body p, .topic-list) { font-size: 1rem; }
+:root:where([data-type]:not([data-type="original"])) :is(.gate, .stage-node small, .curriculum-category h4) { font-size: .86rem; }
+:root[data-type="modern"] :is(h1, h2) { font-weight: 750; }
+:root[data-type="athletic"] :is(h1, h2):not(#build-tools-title) { text-transform: uppercase; letter-spacing: .025em; }
+:root[data-type="athletic"] .hero h1 { font-size: clamp(2.35rem, 7vw, 4.6rem); }
+@media (max-width: 700px) {
+  :root:where([data-type]:not([data-type="original"])) .hero h1 { font-size: clamp(1.7rem, 9vw, 3rem); }
+}

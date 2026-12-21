@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="modern">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,13 +28,6 @@
   </header>
 
   <main class="wrap">
-    <section hidden class="build-tools" aria-labelledby="build-tools-title">
-      <h2 id="build-tools-title">Build Tools</h2>
-      <div class="build-actions">
-        <button id="preview-toggle" class="preview-toggle" type="button" data-action="toggle-preview" aria-controls="timeline stage-panel">Lock belts</button>
-      </div>
-    </section>
-
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
         <p class="eyebrow"><span></span> FIRST DEGREE BLACK BELT</p>
@@ -43,6 +36,19 @@
       </div>
       <div class="hero-art" aria-hidden="true">
         <img src="images/kung-fu-line-art.png" alt="" width="850" height="688">
+      </div>
+    </section>
+
+    <section hidden class="build-tools" aria-labelledby="build-tools-title">
+      <h2 id="build-tools-title">Build Tools</h2>
+      <div class="type-options" role="group" aria-label="Typography">
+        <button type="button" data-type="academy">Academy</button>
+        <button type="button" data-type="modern">Modern</button>
+        <button type="button" data-type="athletic">Athletic</button>
+        <button type="button" data-type="original">Original</button>
+      </div>
+      <div class="build-actions">
+        <button id="preview-toggle" class="preview-toggle" type="button" data-action="toggle-preview" aria-controls="timeline stage-panel">Lock belts</button>
       </div>
     </section>
 

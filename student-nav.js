@@ -22,3 +22,13 @@ const versionLabel = document.createElement("small");
 versionLabel.className = "site-version";
 versionLabel.textContent = `Version ${SITE_VERSION}`;
 pageFooter.append(versionLabel);
+
+const typeButtons = document.querySelectorAll(".type-options button");
+
+function previewTypography(style) {
+  document.documentElement.dataset.type = style;
+  typeButtons.forEach(button => button.setAttribute("aria-pressed", button.dataset.type === style));
+}
+
+typeButtons.forEach(button => button.addEventListener("click", () => previewTypography(button.dataset.type)));
+previewTypography(document.documentElement.dataset.type);
