@@ -420,6 +420,9 @@ dialog textarea { resize: vertical; }
   .progress-strip { grid-template-columns: 1fr; gap: 9px; padding: 12px 16px 15px; margin-bottom: 25px; }
   .progress-current { border: 0; }
   .journey-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .stage-node[aria-expanded="true"] { border-color: #e4c8b9; background: #f6e9e0; }
+  .stage-node[aria-expanded="true"] .node-arrow { transform: rotate(180deg); }
+  .timeline-step .stage { position: relative; margin: 8px 0; }
   .stage-footer { flex-wrap: wrap; }
   .journal-header { align-items: start; flex-direction: column; }
   .journal { margin-top: 27px; }

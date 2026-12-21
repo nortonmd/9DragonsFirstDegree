@@ -5,6 +5,7 @@ const ICONS = {
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>',
   book: '<path d="M12 6v15m0-15C9 4 6 4 3 5v14c3-1 6-1 9 2 3-3 6-3 9-2V5c-3-1-6-1-9 1Z"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
   guest: '<path d="M4 21V4h10v17M2 21h20m-8-12h6v12M8 12h2"/>',
   belt: '<path d="M3 8h18v5H3zM9 8l3-2 3 2m-6 5-2 6 5-2 5 2-2-6"/>',
@@ -21,6 +22,12 @@ const feedbackInput = byId("graduation-feedback");
 
 let state = loadState();
 let selectedId = state.currentBelt;
+const mobilePath = window.matchMedia("(max-width: 700px)");
+let expanded = false;
+
+function selectedNode() {
+  return timeline.querySelector(`.stage-node[data-id="${selectedId}"]`);
+}
 let previewBelts = true;
 let graduationTarget;
 let dialogTrigger;
@@ -125,12 +132,17 @@ function renderTimeline() {
     const gateIcon = status === "complete" ? "unlock" : "lock";
     const gateText = status === "current" ? logLabel(id) : status === "complete" ? "Graduation recorded" : "Graduation";
     const gateRecord = transitionRecord(id);
+    const selection = mobilePath.matches
+      ? `aria-expanded="${expanded && selectedId === id}"`
+      : `aria-pressed="${selectedId === id}"`;
     return `<li class="timeline-step ${canPreview ? "preview" : status} ${hasGate ? "has-gate" : ""}">
       <button type="button" class="stage-node ${id}" data-action="select" data-id="${id}" aria-controls="stage-panel"
-        aria-pressed="${selectedId === id}" ${status === "current" ? 'aria-current="step"' : ""} ${status === "locked" && !canPreview ? "disabled" : ""}>
+        ${selection} ${status === "current" ? 'aria-current="step"' : ""} ${status === "locked" && !canPreview ? "disabled" : ""}>
         <span class="node-circle">${icon(status === "complete" ? "check" : id === "guest" ? "guest" : "belt", 23)}</span>
         <span><strong>${name}</strong><small>${description}</small></span>
-        ${selectedId === id ? `<span class="node-arrow">${icon("arrow", 17)}</span>` : ""}
+        ${mobilePath.matches && (status !== "locked" || canPreview)
+          ? `<span class="node-arrow">${icon("chevron", 17)}</span>`
+          : selectedId === id && !mobilePath.matches ? `<span class="node-arrow">${icon("arrow", 17)}</span>` : ""}
       </button>
       ${hasGate ? `<button type="button" class="gate" data-action="${status === "complete" ? "edit-transition" : "graduate"}"
         data-id="${id}" ${status === "locked" || (status === "complete" && !gateRecord) ? "disabled" : ""}
@@ -139,6 +151,10 @@ function renderTimeline() {
       </button>` : ""}
     </li>`;
   }).join("");
+
+  panel.hidden = mobilePath.matches && !expanded;
+  if (mobilePath.matches) selectedNode().after(panel);
+  else byId("training-path").append(panel);
 }
 
 function renderProgress() {
@@ -361,7 +377,7 @@ form.addEventListener("submit", (event) => {
   const { action, index: recordIndex } = focusAfterSave.dataset;
   const replacement = [...document.querySelectorAll(`[data-action="${action}"]`)].find((button) =>
     button.dataset.id === id && button.dataset.index === recordIndex && !button.disabled);
-  const node = timeline.querySelector('[aria-pressed="true"]');
+  const node = selectedNode();
   (promoted ? node : replacement || node).focus({ preventScroll: !promoted });
   announce(promoted ? `Graduation saved. ${STAGES[stageIndex(selectedId)].name} unlocked.` : transition ? "Graduation saved." : "Stripe saved.");
 });
@@ -408,16 +424,21 @@ document.addEventListener("click", (event) => {
     case "reset-progress":
       resetProgress();
       break;
-    case "select":
+    case "select": {
       if (!previewBelts && isFutureStage(id)) return;
+      const previousTop = button.getBoundingClientRect().top;
+      if (mobilePath.matches) expanded = id !== selectedId || !expanded;
       selectedId = id;
       renderTimeline();
       renderStage(true);
-      timeline.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
-      if (window.matchMedia("(max-width: 700px)").matches) {
-        panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      const node = selectedNode();
+      node.focus({ preventScroll: true });
+      // Closing an earlier belt can move the tapped medal above the viewport.
+      if (mobilePath.matches && node.getBoundingClientRect().top < 0) {
+        window.scrollBy({ top: node.getBoundingClientRect().top - Math.max(0, previousTop), behavior: "instant" });
       }
       break;
+    }
     case "graduate":
     case "edit":
     case "edit-transition":
@@ -434,6 +455,8 @@ document.addEventListener("click", (event) => {
       break;
   }
 });
+
+mobilePath.addEventListener("change", renderTimeline);
 
 window.addEventListener("storage", (event) => {
   if (event.key !== STORAGE_KEY && event.key !== null) return;
