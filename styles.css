@@ -555,3 +555,58 @@ dialog textarea { resize: vertical; }
 @media (max-width: 700px) {
   :root:where([data-type]:not([data-type="original"])) .hero h1 { font-size: clamp(1.7rem, 9vw, 3rem); }
 }
+
+.belt-illustrations {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 6px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-weight: 600;
+}
+.purple-illustrations {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.belt-illustrations li {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+.gold-illustrations li:last-child {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.animal-portraits {
+  display: flex;
+  justify-content: center;
+  gap: 1%;
+  margin-top: 8px;
+}
+.animal-portraits img { width: min(calc(30cqw - 1.8px), 112px); height: auto; }
+@container (max-width: 360px) {
+  .purple-illustrations li {
+    grid-column: 1 / -1;
+  }
+}
+.animal-portraits img:not(:only-child) { width: min(19%, 86px); }
+
+.stance {
+  display: block;
+  width: 100%;
+  height: min(48cqw, 220px);
+  object-fit: contain;
+  margin-top: 8px;
+  mix-blend-mode: multiply;
+}
+@container (max-width: 320px) {
+  :is(.white-illustrations, .weapon-illustrations) li { grid-column: 1 / -1; }
+  :is(.white-illustrations, .weapon-illustrations) .stance { height: min(90cqw, 200px); }
+}
+.weapon-illustrations li:only-child { grid-column: 1 / -1; }
+:where(.weapon-illustrations) .stance { height: min(32cqw, 190px); }
+.weapon-illustrations li:only-child .stance { height: 200px; }
+.curriculum-grid .stance { height: 180px; }

@@ -172,7 +172,61 @@ function sectionCard(symbol, title, content) {
   </section>`;
 }
 
+function animalPortrait(animal) {
+  return `<img src="images/hung-gar-${animal.toLowerCase()}.webp" alt="${animal}" width="320" height="320">`;
+}
+
+function renderIllustratedCategory(category) {
+  const layout = category.id === "weapons" ? "weapon" : selectedId;
+  const techniques = {
+    "cross.weapons.nandao": {
+      image: "nan-dao-sword-v2",
+      alt: "Monk holding a ring-hilted Nan Dao angled down beside his right leg.",
+    },
+    "cross.weapons.fifthbrotherstaff": {
+      image: "fifth-brother-staff",
+      alt: "Monk in a right front bow stance with the staff extending upward from his left hip.",
+    },
+    "white.hunggar.poisonhands": {
+      label: "Poison Hands", image: "poison-hands",
+      alt: "Sheep shaving stance with the right palm facing down above the sash and the left fist palm up.",
+    },
+    "white.hunggar.ironbody": {
+      label: "Iron Body", image: "iron-body",
+      alt: "Horse stance with toes forward, forearms vertical and the backs of both fists facing forward.",
+    },
+  };
+  const portraitsById = {
+    "gold.hunggar.tiger": ["Tiger"],
+    "purple.hunggar.crane": ["Crane"],
+    "purple.hunggar.dragon": ["Dragon"],
+    "gold.hunggar.leopard": ["Leopard"],
+    "gold.hunggar.snake": ["Snake"],
+    "gold.exotic.fiveanimal": ["Tiger", "Snake", "Crane", "Dragon", "Leopard"],
+  };
+  return `<div class="curriculum-category">
+    <h4>${escapeHtml(category.name)}</h4>
+    <ul class="belt-illustrations ${layout}-illustrations">
+      ${category.items.map(({ id, name }) => {
+        const technique = techniques[id];
+        if (technique) {
+          return `<li>${escapeHtml(technique.label ?? name)}
+            <img class="stance" src="images/${technique.image}.png" alt="${technique.alt}">
+          </li>`;
+        }
+        const portraits = portraitsById[id] ?? [];
+        const label = portraits.length === 1 ? portraits[0] : name;
+        return `<li>${escapeHtml(label)}
+          <div class="animal-portraits">${portraits.map(animalPortrait).join("")}</div>
+        </li>`;
+      }).join("")}
+    </ul>
+  </div>`;
+}
+
 function renderCategory(category) {
+  if (category.id === "weapons") return renderIllustratedCategory(category);
+  if (category.id === "hunggar" && ["white", "gold", "purple"].includes(selectedId)) return renderIllustratedCategory(category);
   if (category.id === "fundamentals") {
     return category.items.map(({ name, techniques }) => `
       <details class="fundamental">
